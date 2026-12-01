@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenda de Salas – CEUB</title>
+<style>
+ body{font-family:system-ui,sans-serif;margin:0;background:#f4f6f9;color:#1d2433}
+ header{background:#0b3d91;color:#fff;padding:1rem 2rem}
+ main{max-width:1000px;margin:1rem auto;padding:0 1rem;display:grid;gap:1rem}
+ section{background:#fff;border-radius:8px;padding:1rem 1.25rem;box-shadow:0 1px 3px #0002}
+ label{display:block;font-size:.85rem;margin-top:.5rem} input,select{width:100%;padding:.45rem;box-sizing:border-box}
+ button{margin-top:.8rem;background:#0b3d91;color:#fff;border:0;padding:.55rem 1rem;border-radius:6px;cursor:pointer}
+ table{width:100%;border-collapse:collapse;font-size:.9rem} th,td{text-align:left;padding:.4rem;border-bottom:1px solid #e3e7ee}
+ .ok{background:#e1f5e5;padding:.5rem;border-radius:6px}.erro{background:#fde4e4;padding:.5rem;border-radius:6px}
+ .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.5rem}
+</style>
+</head>
+<body>
+<header><h1>Agenda de Salas e Equipamentos</h1><small>Coordenação de Ciência da Computação · CEUB</small></header>
+<main>
+{% with msgs = get_flashed_messages(with_categories=true) %}{% for cat, m in msgs %}<div class="{{cat}}" role="alert">{{m}}</div>{% endfor %}{% endwith %}
+<section>
+ <h2>Nova reserva</h2>
+ <form method="post" action="{{ url_for('agenda.reservar') }}">
+  <div class="grid">
+   <div><label for="recurso_id">Recurso</label>
+    <select name="recurso_id" id="recurso_id" required>{% for r in recursos %}<option value="{{r.id}}">{{r.nome}} ({{r.tipo}}, cap. {{r.capacidade}})</option>{% endfor %}</select></div>
+   <div><label for="solicitante">Solicitante</label><input name="solicitante" id="solicitante" required></div>
+   <div><label for="email">E-mail</label><input type="email" name="email" id="email" required></div>
+   <div><label for="finalidade">Finalidade</label><input name="finalidade" id="finalidade" required></div>
+   <div><label for="inicio">Início</label><input type="datetime-local" name="inicio" id="inicio" required></div>
+   <div><label for="fim">Fim</label><input type="datetime-local" name="fim" id="fim" required></div>
+  </div>
+  <button type="submit">Reservar</button>
+ </form>
+</section>
+<section>
+ <h2>Reservas confirmadas</h2>
+ <form method="get" class="grid">
+  <div><label for="f_dia">Dia</label><input type="date" id="f_dia" name="dia" value="{{dia}}"></div>
+  <div><label for="f_tipo">Tipo</label><select id="f_tipo" name="tipo"><option value="">Todos</option>
+   {% for t in ['sala','laboratorio','equipamento'] %}<option value="{{t}}" {{'selected' if t==tipo}}>{{t}}</option>{% endfor %}</select></div>
+  <div><button type="submit">Filtrar</button></div>
+ </form>
+ <table><thead><tr><th>Recurso</th><th>Início</th><th>Fim</th><th>Solicitante</th><th>Finalidade</th><th></th></tr></thead><tbody>
+ {% for r in reservas %}<tr><td>{{r.recurso_nome}}</td><td>{{r.inicio.replace('T',' ')}}</td><td>{{r.fim.replace('T',' ')}}</td><td>{{r.solicitante}}</td><td>{{r.finalidade}}</td>
+  <td><form method="post" action="{{ url_for('agenda.cancelar', reserva_id=r.id) }}"><button type="submit">Cancelar</button></form></td></tr>
+ {% else %}<tr><td colspan="6">Nenhuma reserva.</td></tr>{% endfor %}</tbody></table>
+</section>
+</main>
+</body></html>
